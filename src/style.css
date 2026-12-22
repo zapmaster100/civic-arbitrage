@@ -1,17 +1,17 @@
 :root{font-family:Georgia,serif;background:#eee8d8;color:#27251f}*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;background:#263b37;color:#fff}h1{margin:0;font-size:28px}header p{margin:3px 0 0;opacity:.75}.turn{font-size:20px}main{display:grid;grid-template-columns:minmax(650px,1fr) 300px;gap:22px;padding:24px}.board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#8b7658;padding:8px;border:4px solid #4c4031}.parcel{aspect-ratio:1;border:1px solid #9c8f70;background:#d8cfad;position:relative;cursor:pointer;font-family:inherit}.parcel:hover{outline:3px solid #fff;z-index:2}.parcel span{position:absolute;left:4px;top:3px;font-size:10px;opacity:.55}.parcel small{position:absolute;right:4px;bottom:3px}.parcel i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-weight:bold;font-size:22px}.parcel strong{font-size:10px}.water{border-bottom:5px solid #4d8d9b}.sea{text-align:center;background:#78aeb8;color:#fff;padding:13px;letter-spacing:3px;font-weight:bold}aside{background:#faf7ed;border:1px solid #c7bfa9;padding:20px;box-shadow:0 3px 12px #0002}.money{padding:12px;background:#e6dec8}button#end{padding:12px 20px;background:#263b37;color:white;border:0;font-weight:bold;cursor:pointer}@media(max-width:900px){main{grid-template-columns:1fr;padding:10px}.board{min-width:720px}section{overflow:auto}aside{max-width:none}}
 .actionbar{display:flex;gap:8px;padding:12px 24px;background:#d8cfb9;border-bottom:1px solid #b9ae96;position:sticky;top:0;z-index:10}.actionbar button{padding:10px 16px;border:1px solid #796e59;background:#f7f2e5;cursor:pointer;font-weight:bold}.actionbar button.active{background:#263b37;color:#fff}.market{margin-top:18px;background:#f7f2e5;border:2px solid #7c705c;padding:14px}.market h2{margin:0 0 10px}.marketrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}.card{min-height:105px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;background:#fffaf0;border:2px solid #9c8f70;cursor:pointer;text-transform:capitalize}.card.card-residential{border-color:#c77f28}.card.card-commercial{border-color:#397f78}.card.card-municipal{border-color:#856079}.card span{font-size:12px}.card strong{letter-spacing:2px}.card small{font-size:10px}.municipal-staging{border:2px dashed #856079;padding:10px;margin-top:10px;text-align:center;background:#b58aa5}.selected{outline:4px solid #222!important}.residential{background:#e5b36b}.commercial{background:#75aaa4}.parcel.municipal{background:#b58aa5}.parcel em{position:absolute;right:3px;top:3px;font-size:8px;font-style:normal}.zonecontrols{display:grid;gap:8px;margin:10px 0}.zonecontrols div{display:flex;align-items:center;gap:5px;text-transform:capitalize}.zonecontrols b{width:85px}.zonecontrols button{cursor:pointer}
 .playerdisc,.ownerdisc{display:inline-block;border-radius:50%;border:2px solid #2d2922;vertical-align:middle}.playerdisc{width:18px;height:18px;margin-right:7px}.ownerdisc{width:23px;height:23px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 1px 2px #0005}.p0{background:#3478c9}.p1{background:#c94b42}.p2{background:#e3c443}.p3{background:#f0f0e8}.building{position:absolute;left:5px;right:5px;bottom:17px;font-size:9px;line-height:1;background:#fff9;padding:3px 1px}.actionbar.disabled{opacity:.45;pointer-events:none}
-.boardwrap{position:relative}.boardwrap .board{position:relative}.civic{background:#b58aa5!important;border-color:#714f68!important}.roadedge{position:absolute;z-index:6;background:transparent;border:0;padding:0;cursor:pointer}.roadedge:hover{background:#333}.roadedge.built{background:#171511}.roadedge.N,.roadedge.S{height:6px;width:calc((100% - 16px - 33px)/12);left:calc(8px + var(--c)*( (100% - 16px - 33px)/12 + 3px));top:calc(8px + var(--r)*( (100% - 16px - 33px)/12 + 3px) - 3px)}.roadedge.S{top:auto;bottom:5px}.roadedge.W,.roadedge.E{width:6px;height:calc((100% - 16px - 18px)/7);top:calc(8px + var(--r)*( (100% - 16px - 18px)/7 + 3px));left:calc(8px + var(--c)*( (100% - 16px - 33px)/12 + 3px) - 3px)}.roadedge.E{left:auto;right:5px}.undo{margin-left:auto!important}.building{z-index:1}.ownerdisc{z-index:3}
+.boardwrap{position:relative}.boardwrap .board{position:relative}.civic{background:#b58aa5!important;border-color:#714f68!important}.undo{margin-left:auto!important}.building{z-index:1}.ownerdisc{z-index:3}
 /* v0.1 board edge/road cleanup */
-.boardwrap{padding:8px;background:#4c4031}.boardwrap .board{border:0;padding:0;gap:3px;background:#8b7658}.roadedge.hiddenedge{display:none}.roadedge.available{background:rgba(255,255,255,.15)}.roadedge.available:hover{background:#333}.roadedge.built{display:block!important;background:#171511;pointer-events:none}.councilpreview{margin:12px 0;padding:12px;border:2px solid #796e59;background:#eee8d8}.bagpreview{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.bagpreview i{font:normal bold 9px Arial,sans-serif;color:white;padding:5px 4px;border-radius:3px}.yescube{background:#2f8b57}.nocube{background:#b33f35}
+.boardwrap{padding:8px;background:#4c4031}.boardwrap .board{border:0;padding:0;gap:3px;background:#8b7658}
 /* board geometry v0.2: road overlay uses the same 12x7 content box as the grid */
-.boardwrap{padding:0;background:transparent}.boardwrap .board{border:4px solid #4c4031;padding:8px;gap:3px}.roadedge.N,.roadedge.S{width:calc((100% - 16px - 33px - 8px)/12);left:calc(12px + var(--c)*((100% - 57px)/12 + 3px));top:calc(12px + var(--r)*((100% - 57px)/12 + 3px) - 3px)}.roadedge.W,.roadedge.E{left:calc(12px + var(--c)*((100% - 57px)/12 + 3px) - 3px)}.roadedge.built{display:block!important}.roadedge.hiddenedge{display:none}.roadedge.available{background:rgba(40,35,28,.12)}.noactions{margin:12px 0;padding:10px;background:#ead7a7;border:2px solid #8b7658}.buildcontrols{margin:12px 0;padding:12px;border:2px solid #796e59;background:#eee8d8}.buildcontrols button{margin-top:6px;padding:7px}.parcel.legalbuild{outline:4px solid #fff}
+.boardwrap{padding:0;background:transparent}.boardwrap .board{border:4px solid #4c4031;padding:8px;gap:3px}.noactions{margin:12px 0;padding:10px;background:#ead7a7;border:2px solid #8b7658}.buildcontrols{margin:12px 0;padding:12px;border:2px solid #796e59;background:#eee8d8}.buildcontrols button{margin-top:6px;padding:7px}.parcel.legalbuild{outline:4px solid #fff}
 /* CA-0920-02: road overlay coordinates are measured from board's padded grid origin */
-.boardwrap{position:relative}.roadedge.N,.roadedge.S{height:6px;width:calc((100% - 57px)/12);left:calc(12px + var(--c) * ((100% - 57px)/12 + 3px));top:calc(12px + var(--r) * ((100% - 57px)/12 + 3px) - 3px)}.roadedge.W,.roadedge.E{width:6px;left:calc(12px + var(--c) * ((100% - 57px)/12 + 3px) - 3px);height:calc((100% - 42px)/7);top:calc(12px + var(--r) * ((100% - 42px)/7 + 3px))}
+.boardwrap{position:relative}
 /* CA-0920-04: JS anchors every road to the browser's actual parcel rectangle. */
-.boardwrap{position:relative}.roadedge{position:absolute!important;right:auto!important;bottom:auto!important;box-sizing:border-box;margin:0;transform:none}.roadedge.N,.roadedge.S,.roadedge.W,.roadedge.E{left:0;top:0;width:6px;height:6px}
+.boardwrap{position:relative}
 /* CA-0920-04: roads are children of parcels, so they share exact browser geometry */
-.roadedge{display:none!important}.parcel{overflow:visible}.parcelroad{position:absolute;z-index:8;display:block;background:transparent;pointer-events:none}.parcelroad.N,.parcelroad.S{left:-1px;right:-1px;height:6px}.parcelroad.N{top:-4px}.parcelroad.S{bottom:-4px}.parcelroad.W,.parcelroad.E{top:-1px;bottom:-1px;width:6px}.parcelroad.W{left:-4px}.parcelroad.E{right:-4px}.parcelroad.built{background:#171511;pointer-events:none}.parcelroad.available{pointer-events:auto;cursor:pointer;background:rgba(30,25,20,.10)}.parcelroad.available:hover{background:#171511}.parcelroad.hiddenedge{display:none}.parcelroad.built.hiddenedge{display:block}.parcelroad.N.built,.parcelroad.S.built{height:7px}.parcelroad.W.built,.parcelroad.E.built{width:7px}
+.parcel{overflow:visible}.parcelroad{position:absolute;z-index:8;display:block;background:transparent;pointer-events:none}.parcelroad.N,.parcelroad.S{left:-1px;right:-1px;height:6px}.parcelroad.N{top:-4px}.parcelroad.S{bottom:-4px}.parcelroad.W,.parcelroad.E{top:-1px;bottom:-1px;width:6px}.parcelroad.W{left:-4px}.parcelroad.E{right:-4px}.parcelroad.built{background:#171511;pointer-events:none}.parcelroad.available{pointer-events:auto;cursor:pointer;background:rgba(30,25,20,.10)}.parcelroad.available:hover{background:#171511}.parcelroad.hiddenedge{display:none}.parcelroad.built.hiddenedge{display:block}.parcelroad.N.built,.parcelroad.S.built{height:7px}.parcelroad.W.built,.parcelroad.E.built{width:7px}
 /* CA-0920-10: taken market cards leave a visible empty slot until end turn */
 .card-empty{background:transparent;border:2px dashed #b8ae94;cursor:default;min-height:120px;opacity:.55}
 
@@ -22,45 +22,11 @@
 .rulesclose{position:absolute;right:12px;top:10px;font-size:26px;border:0;background:transparent;cursor:pointer}
 #rulesBtn{margin-right:14px}
 
-/* CA-0921-52: domino-style zoning support pips */
-.piprail{position:absolute;display:flex;justify-content:space-between;pointer-events:none;z-index:4}
-.piprail i{display:block;width:4px;height:4px;border-radius:50%;background:transparent;border:1px solid rgba(30,25,18,.22);box-sizing:border-box}
-.piprail i.on{background:#241f19;border-color:#241f19}
-.piprail.N,.piprail.S{left:12px;right:12px;height:5px;flex-direction:row}
-.piprail.N{top:3px}.piprail.S{bottom:3px;transform:rotate(180deg)}
-.piprail.E,.piprail.W{top:12px;bottom:12px;width:5px;flex-direction:column}
-.piprail.E{right:3px}.piprail.W{left:3px;transform:rotate(180deg)}
 .zonecontrols button.zonepass{box-shadow:inset 0 0 0 2px rgba(20,110,55,.55)}
 .zonecontrols button.zonefail{opacity:.68}
 .zonerule{font-size:.85rem;margin:.55rem 0 0}
-
-/* CA-0921-54: explicit pip geometry; avoids inherited/global i styles on mobile */
-.parcel .piprail{position:absolute!important;display:grid!important;pointer-events:none!important;z-index:6!important;gap:0!important;margin:0!important;padding:0!important}
-.parcel .piprail.N,.parcel .piprail.S{left:10px!important;right:10px!important;width:auto!important;height:6px!important;grid-template-columns:repeat(6,1fr)!important;grid-template-rows:6px!important;align-items:center!important}
-.parcel .piprail.N{top:3px!important}.parcel .piprail.S{bottom:3px!important}
-.parcel .piprail.E,.parcel .piprail.W{top:10px!important;bottom:10px!important;height:auto!important;width:6px!important;grid-template-rows:repeat(6,1fr)!important;grid-template-columns:6px!important;align-items:center!important}
-.parcel .piprail.E{right:3px!important}.parcel .piprail.W{left:3px!important}
-.parcel .piprail i{position:static!important;display:block!important;width:5px!important;height:5px!important;min-width:5px!important;min-height:5px!important;margin:auto!important;padding:0!important;border-radius:50%!important;background:transparent!important;border:1px solid rgba(30,25,18,.24)!important;box-sizing:border-box!important;transform:none!important}
-.parcel .piprail i.on{background:#241f19!important;border-color:#241f19!important}
-
-/* CA-0921-55: compact edge strips; keep pips clear of parcel content */
-.parcel .piprail.N,.parcel .piprail.S{left:26px!important;right:26px!important}
-.parcel .piprail.E,.parcel .piprail.W{top:26px!important;bottom:26px!important}
-.parcel .piprail i{width:3px!important;height:3px!important;min-width:3px!important;min-height:3px!important;border-width:1px!important}
-@media (max-width:760px){
- .parcel .piprail.N,.parcel .piprail.S{left:22px!important;right:22px!important}
- .parcel .piprail.E,.parcel .piprail.W{top:22px!important;bottom:22px!important}
- .parcel .piprail i{width:3px!important;height:3px!important;min-width:3px!important;min-height:3px!important}
-}
-
-/* CA-0921-56: show only active domino pips; empty positions stay invisible */
-.parcel .piprail i{visibility:hidden!important;border:0!important;background:transparent!important}
-.parcel .piprail i.on{visibility:visible!important;width:5px!important;height:5px!important;min-width:5px!important;min-height:5px!important;background:#241f19!important;border:0!important}
-.parcel .piprail.N,.parcel .piprail.S{left:20%!important;right:20%!important}
-.parcel .piprail.E,.parcel .piprail.W{top:20%!important;bottom:20%!important}
-
 /* CA-0921-57: boundary-based domino display */
-.parcel .piprail{display:none!important}
+
 .pipboundary{position:absolute;z-index:8;pointer-events:none;display:grid}
 .pipboundary.N{top:-9px;left:22%;right:22%;height:18px;grid-template-rows:1fr 1fr}
 .pipboundary.W{left:-9px;top:22%;bottom:22%;width:18px;grid-template-columns:1fr 1fr}
