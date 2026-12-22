@@ -1,9 +1,9 @@
 import {CONFIG} from './config.js';
-const BUILD_ID='CA-0927-79';
+const BUILD_ID='CA-1221-01';
 
 const players=['Blue','Red','Yellow','White'].map((name,i)=>({name,cash:CONFIG.startCash,tokens:CONFIG.tokens,owned:[],i,bot:i!==2}));
 let turn=0,actions=CONFIG.actions,mode='trade',selected=null,population=2,jobs=2,setupDraft=true,draftPick=0,pendingBuilding=null,roadSegments=0,actionStart=null,pendingCouncil=null,tradeSalePending=false,municipalQueue=[],municipalUnlocked=0,municipalShiftRows=[],gameOver=false;
-const draftOrder=[0,1,2,3,3,2,1,0], rows='ABCDEFGHIJK'.split('');
+const draftOrder=[0,1,2,3,3,2,1,0], rows=Array.from({length:CONFIG.height},(_,i)=>String.fromCharCode(65+i));
 const parcels=[], roads=new Set(), history=[];
 const gameLog=[];
 const botPlans=[null,null,null,null],botFailedZones=[new Set(),new Set(),new Set(),new Set()],botLastSold=[null,null,null,null];
@@ -12,7 +12,7 @@ for(let r=0;r<CONFIG.height;r++)for(let c=0;c<CONFIG.width;c++)parcels.push({id:
 const plaza={r:3,c:3};
 function seed(r,c,zone,building,municipal=false){const p=at(r,c);p.zone=zone;p.density=1;p.building=building;p.buildingUse=zone;p.buildingDensity=1;p.municipal=municipal;}
 seed(2,3,'residential','Casa'); seed(4,3,'residential','Casa'); seed(3,2,'commercial','Café'); seed(3,4,'commercial','Café'); seed(3,3,'municipal','Plaza Mayor',true);
-seed(10,3,'residential','Surf Shack'); // directly south of Plaza on the coast
+seed(CONFIG.height-1,plaza.c,'residential','Surf Shack'); // directly south of Plaza on the coast
 ['H:3:3','H:4:3','V:3:3','V:3:4'].forEach(k=>roads.add(k));
 
 const municipalDefs=[
@@ -44,13 +44,12 @@ function restore(raw){const q=JSON.parse(raw);players.splice(0,players.length,..
 function snap(){try{history.push(state())}catch(e){console.error('Snapshot failed',e)}}
 function undo(){if(actionStart){restore(actionStart);actionStart=null;if(history.length)history.pop();render();return}if(!history.length)return;restore(history.pop());render()}
 function spendAction(){actions--}
-function setMode(m){if(setupDraft||actions<=0)return;actionStart=null;tradeSalePending=false;mode=m;selected=null;pendingBuilding=null;pendingCouncil=null;roadSegments=0;render()}
+function setMode(m){if(gameOver||setupDraft||actions<=0)return;actionStart=null;tradeSalePending=false;mode=m;selected=null;pendingBuilding=null;pendingCouncil=null;roadSegments=0;render()}
 function edgeKey(r,c,side){if(side==='N')return 'H:'+r+':'+c;if(side==='S')return 'H:'+(r+1)+':'+c;if(side==='W')return 'V:'+r+':'+c;return 'V:'+r+':'+(c+1)}
 function edgeConnected(key){if(!roads.size)return true;const [o,a,b]=key.split(':'),r=+a,c=+b;const ends=o==='H'?[[r,c],[r,c+1]]:[[r,c],[r+1,c]];for(const k of roads){const [oo,aa,bb]=k.split(':'),rr=+aa,cc=+bb;const ee=oo==='H'?[[rr,cc],[rr,cc+1]]:[[rr,cc],[rr+1,cc]];if(ends.some(e=>ee.some(q=>q[0]===e[0]&&q[1]===e[1])))return true}return false}
 function parcelEdges(x){return ['N','W',...(x.r===CONFIG.height-1?['S']:[]),...(x.c===CONFIG.width-1?['E']:[])].map(side=>{const key=edgeKey(x.r,x.c,side),built=roads.has(key);return `<span class="parcelroad ${side} ${built?'built':mode==='road'?'available':'hiddenedge'}" data-edge="${key}" title="${built?'Road':'Build road'}"></span>`}).join('')}
 const PIP_CODES={greenfield:[3],residential:{1:[1,2,3],2:[1,2,4],3:[1,4,5]},commercial:{1:[2,3,6],2:[2,4,6],3:[4,5,6]},municipal:{1:[2,3],2:[2,4],3:[4,5]}};
 function pipCode(use,density){if(use==='greenfield'||!density)return PIP_CODES.greenfield;return PIP_CODES[use]?.[density]||[]}
-function pipRail(code,side){return `<span class="piprail ${side}">${[1,2,3,4,5,6].map(i=>`<i class="pippos p${i} ${code.includes(i)?'on':''}"></i>`).join('')}</span>`}
 function parcelPips(x){
  const own=pipCode(x.zone,x.density),rails=[];
  // Render each shared boundary only once: north and west sides.
@@ -67,7 +66,7 @@ function rulesContent(){return `
 <h2>Civic Arbitrage — Playas de México</h2>
 <p>Each player is a private developer shaping one shared growing city, but everyone is pursuing their own profit. Roads, zoning and buildings created by one player can increase the value and development potential of somebody else's land. Read where the city is going, secure the right parcels, and profit from the city your opponents create.</p>
 <p>There is no visible victory-point score. Cash is hidden. At the end of the game, hidden cash plus the current value of property you still own is your total wealth. Highest wealth wins.</p>
-<h3>Your Turn</h3><p>Take <b>2 actions</b>. Actions may be repeated.</p>
+<h3>Your Turn</h3><p>Take <b>${CONFIG.actions} actions</b>. Actions may be repeated.</p>
 <h3>1. Sell / Buy Parcel</h3>
 <p>As one action, you may sell one parcel and then buy one parcel. You may also only buy or only sell. Buy and sell at current land value; selling recovers the ownership token. Zoning, buildings and roads remain.</p>
 <p><b>Land value</b> = the parcel's own zoning value + the zoning values of its orthogonal neighbours. Low ● = $1, Medium ●● = $2, High ●●● = $3. Greenfield = $0. A waterfront edge mirrors the parcel's own zoning value. Buildings themselves add no land value.</p>
@@ -81,24 +80,24 @@ function rulesContent(){return `
 <p>Add all four borders. <b>6 or more matching pips permits the rezoning.</b> There is no Council draw or redraw.</p>
 <h3>4. Take Building</h3>
 <p>Choose a card from the building market. Pay $1 onto each occupied card you pass. When you take a card, you collect the subsidy already on it.</p>
-<p><b>Place:</b> construct it on a legal parcel and receive the $5 building payout plus its subsidy. <b>Discard:</b> construct nothing and collect only its subsidy. Cancel before confirming to leave the market unchanged.</p>
+<p><b>Place:</b> construct it on a legal parcel and receive the $${CONFIG.buildPayout} building payout plus its subsidy. <b>Discard:</b> construct nothing and collect only its subsidy. Cancel before confirming to leave the market unchanged.</p>
 <p>The parcel needs the correct use, sufficient zoning density and frontage. Residential frontage is 2 / 2 / 3 and Commercial is 2 / 3 / 4 for Low / Medium / High.</p>
-<p>Low buildings have no neighbourhood prerequisite. Medium requires a built Low building of the opposite private use within the surrounding 8 parcels. High requires a built Medium building of the opposite private use within those 8 parcels. Redevelopment must move upward within the same use.</p>
+<p>Low buildings have no neighbourhood prerequisite. Medium requires a built Low building of the opposite private use within the surrounding 8 parcels. High requires a built Medium building of the opposite private use within those 8 parcels. Redevelopment must increase building density; a change of use is allowed after rezoning.</p>
 <h3>Growth & Municipal Development</h3>
-<p>Residential buildings increase Population and Commercial buildings increase Jobs by density: Low +1, Medium +2, High +3. Growth thresholds are 4 → 9 → 15 and unlock Municipal development as the city grows.</p>
+<p>Residential buildings increase Population and Commercial buildings increase Jobs by density: Low +1, Medium +2, High +3. Growth thresholds are ${CONFIG.growth.join(' → ')} and unlock Municipal development as the city grows.</p>
 <h3>End Game & Scoring</h3>
 <p>The final Municipal building ends the game immediately. Add each player's hidden cash to the current land value of all property they still own. Highest total wealth wins.</p>
-<p><i>Prototype note: growth restrictions and Municipal staging are not yet fully implemented in the digital version.</i></p>`}
+<p>When one growth track reaches the current threshold first, further construction of that use is blocked until the other catches up. Unlocked Municipal cards enter staging and join a market row when it shifts. Municipal construction requires matching zoning and frontage of 2 / 3 / 4; the city buys the parcel at its current land value and returns the ownership token.</p>`}
 function render(){
  const draftPlayer=setupDraft?draftOrder[Math.min(draftPick,draftOrder.length-1)]:turn;
  const p=players[draftPlayer];
  document.querySelector('#app').innerHTML=`
- <header><div><h1>Civic Arbitrage</h1><p>Playas de México · v0.1 prototype · <b>Build ${BUILD_ID}</b></p></div><div class="turn"><button id="rulesBtn" type="button">Rules</button> <span class="playerdisc p${p.i}"></span><b>${p.name}</b> · <strong>${setupDraft?`Starting draft — pick ${draftPick+1}/8`:`${actions}/2 actions`}</strong></div></header>
+ <header><div><h1>Civic Arbitrage</h1><p>Playas de México · v0.1 prototype · <b>Build ${BUILD_ID}</b></p></div><div class="turn"><button id="rulesBtn" type="button">Rules</button> <span class="playerdisc p${p.i}"></span><b>${p.name}</b> · <strong>${setupDraft?`Starting draft — pick ${draftPick+1}/8`:`${actions}/${CONFIG.actions} actions`}</strong></div></header>
  <div class="actionbar ${setupDraft?'disabled':''}">${[['trade','Sell / Buy'],['road','Build Road'],['zone','Zone / Rezone'],['building','Take Building']].map(([m,l])=>`<button class="${mode===m?'active':''}" data-mode="${m}">${l}</button>`).join('')}<button id="undo" class="undo" ${history.length?'':'disabled'}>↶ Undo</button></div>
  <main><section><div class="boardwrap"><div class="board">${parcels.map(x=>`<button class="parcel ${x.zone} ${x.water?'water':''} ${x.municipal?'civic':''} ${selected===x.id?'selected':''} ${pendingBuilding!==null&&legalBuild(x,market[pendingBuilding])?'legalbuild':''}" data-id="${x.id}"><span>${x.id}</span>${x.building?`<b class="building">${x.building}</b>`:''}${Number.isInteger(x.owner)?`<i class="ownerdisc p${x.owner}"></i>`:''}${x.density?`<em>${'●'.repeat(x.density)}</em>`:''}<small>${value(x)}</small>${parcelPips(x)}${!setupDraft?parcelEdges(x):''}</button>`).join('')}</div></div>
  <div class="sea">COAST — prototype geography</div>
  <div class="market"><h2>Building Market</h2>${[0,1].map(row=>`<div class="marketrow">${market.slice(row*5,row*5+5).map((c,j)=>c?`<button class="card card-${c.use}" data-card="${row*5+j}"><b>${c.name}</b><span>${c.use}</span><strong>${'●'.repeat(c.density)}</strong><small>Subsidy ${c.coins} · Skip ${j}</small></button>`:`<div class="card card-empty" aria-label="Empty market slot"></div>`).join('')}</div>`).join('')}<div class="municipal-staging">Municipal staging — ${municipalQueue.length?municipalQueue.map(c=>c.name+' '+('●'.repeat(c.density))).join(' · '):'empty'}</div></div></section>
- <aside>${gameOver?'<h2>GAME OVER</h2>':''}<h2><span class="playerdisc p${p.i}"></span>${p.name}</h2><div class="money">Hidden cash: $<b>${p.cash}</b></div><p>Tokens available: ${p.tokens}</p><h3>${setupDraft?'Starting parcel draft':'Action: '+modeLabel()}</h3><p>${setupDraft?'Choose any parcel except Municipal land. Existing private buildings may be acquired; pay its current land value during the starting draft.':help()}</p>${mode==='zone'&&selected&&!pendingCouncil?zoneControls():''}${pendingCouncil?councilControls():''}${pendingBuilding!==null?buildingControls():''}${actions<=0&&!setupDraft?'<div class="noactions"><b>No more actions.</b> End your turn.</div>':''}<button id="end" ${setupDraft?'disabled':''}>${actions<=0?'End Turn':'End turn early'}</button><hr><h3>Growth</h3><p>Population ${population} / Jobs ${jobs}</p><p>Thresholds: 4 → 9 → 15</p><p>${currentGrowthThreshold()?'Current gate: '+currentGrowthThreshold()+' / '+currentGrowthThreshold():(gameOver?'Final Municipal completed':'All growth thresholds reached')}</p><hr><h3>Game Log</h3><div class="gamelog">${gameLog.length?gameLog.slice().reverse().map(msg=>'<div>'+msg+'</div>').join(''):'<div>No actions yet.</div>'}</div></aside></main><div id="rulesModal" class="rulesmodal" hidden><div class="rulespanel"><button id="rulesClose" class="rulesclose" type="button">×</button>${rulesContent()}</div></div>`;
+ <aside>${gameOver?'<h2>GAME OVER</h2>':''}<h2><span class="playerdisc p${p.i}"></span>${p.name}</h2><div class="money">Hidden cash: $<b>${p.cash}</b></div><p>Tokens available: ${p.tokens}</p><h3>${setupDraft?'Starting parcel draft':'Action: '+modeLabel()}</h3><p>${setupDraft?'Choose any parcel except Municipal land. Existing private buildings may be acquired; pay its current land value during the starting draft.':help()}</p>${mode==='zone'&&selected&&!pendingCouncil?zoneControls():''}${pendingCouncil?councilControls():''}${pendingBuilding!==null?buildingControls():''}${actions<=0&&!setupDraft?'<div class="noactions"><b>No more actions.</b> End your turn.</div>':''}<button id="end" ${setupDraft?'disabled':''}>${actions<=0?'End Turn':'End turn early'}</button><hr><h3>Growth</h3><p>Population ${population} / Jobs ${jobs}</p><p>Thresholds: ${CONFIG.growth.join(' → ')}</p><p>${currentGrowthThreshold()?'Current gate: '+currentGrowthThreshold()+' / '+currentGrowthThreshold():(gameOver?'Final Municipal completed':'All growth thresholds reached')}</p><hr><h3>Game Log</h3><div class="gamelog">${gameLog.length?gameLog.slice().reverse().map(msg=>'<div>'+msg+'</div>').join(''):'<div>No actions yet.</div>'}</div></aside></main><div id="rulesModal" class="rulesmodal" hidden><div class="rulespanel"><button id="rulesClose" class="rulesclose" type="button">×</button>${rulesContent()}</div></div>`;
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.querySelectorAll('.parcel').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();parcelClick(el.dataset.id)}));document.querySelectorAll('.card').forEach(e=>e.onclick=()=>takeCard(+e.dataset.card));document.querySelectorAll('[data-edge]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();buildRoad(e.dataset.edge)});document.querySelectorAll('[data-zone]').forEach(e=>e.onclick=()=>applyZone(e.dataset.zone,+e.dataset.density));document.querySelectorAll('[data-buildchoice]').forEach(e=>e.onclick=()=>buildingChoice(e.dataset.buildchoice));document.querySelectorAll('[data-council]').forEach(e=>e.onclick=()=>councilChoice(e.dataset.council));document.querySelector('#end').onclick=endTurn;document.querySelector('#undo').onclick=undo;document.querySelector('#rulesBtn').onclick=()=>{document.querySelector('#rulesModal').hidden=false};document.querySelector('#rulesClose').onclick=()=>{document.querySelector('#rulesModal').hidden=true};document.querySelector('#rulesModal').onclick=e=>{if(e.target.id==='rulesModal')e.currentTarget.hidden=true};
 }
 function modeLabel(){return {trade:'Sell / Buy',road:'Build Road',zone:'Zone / Rezone',building:'Take Building'}[mode]}
@@ -124,8 +123,8 @@ function buildProblem(x,c){if(x.owner!==turn)return 'You do not own this parcel.
 function legalBuild(x,c){return !buildProblem(x,c)}
 function buildingControls(){const c=market[pendingBuilding];const legal=parcels.filter(x=>legalBuild(x,c));return `<div class="buildcontrols"><h3>Place ${c.name}</h3><p>${c.use} ${'●'.repeat(c.density)} · choose one of your parcels with matching zoning.</p><p>${legal.length?legal.map(x=>x.id).join(', ')+' highlighted on board.':'No legal parcel is currently available.'}</p>${c.municipalCard?'':'<button data-buildchoice="discard">Discard for subsidy</button> '}<button data-buildchoice="cancel">Cancel</button></div>`}
 function parcelClick(id){
+ if(gameOver)return;
  const x=parcels.find(q=>q.id===id);
- console.log('parcelClick',id,'draft',setupDraft,'pick',draftPick);
  if(setupDraft){
   const pi=draftOrder[draftPick],p=players[pi];
   if(!x)return alert('Draft error: parcel not found.');
@@ -161,7 +160,7 @@ function parcelClick(id){
  if(mode==='zone'&&x.owner===turn){selected=id;render()}
 }
 function buildRoad(key){
- if(mode!=='road'||setupDraft||roads.has(key)||roadSegments>=2||(actions<=0&&roadSegments===0))return;
+ if(gameOver||mode!=='road'||setupDraft||roads.has(key)||roadSegments>=2||(actions<=0&&roadSegments===0))return;
  const p=players[turn];
  if(p.cash<CONFIG.roadCost)return alert('Not enough cash.');
  if(!edgeConnected(key))return alert('New road must connect to the existing road network.');
@@ -171,11 +170,10 @@ function buildRoad(key){
  if(roadSegments>=2)actionStart=null;
  render()
 }
-function councilOdds(x,use,density){let yes=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{const n=at(x.r+dr,x.c+dc),nd=n?n.density:0,nu=n?n.zone:'greenfield',diff=Math.abs(density-nd);yes+=diff===0?2:diff===1?1:0;yes+=nu===use?1:0});return yes}
-function applyZone(use,density){const x=parcels.find(q=>q.id===selected);if(!x)return;const support=pipSupport(x,use,density);if(support<6)return alert('Not permitted: '+support+'/12 border support. 6 is required.');snap();x.zone=use;x.density=density;spendAction();logEvent(players[turn].name+' rezoned '+x.id+' to '+use+' '+('●'.repeat(density))+' — '+support+'/12 border support');selected=null;pendingCouncil=null;actionStart=null;render()}
+function applyZone(use,density){if(gameOver||actions<=0)return;const x=parcels.find(q=>q.id===selected);if(!x)return;const support=pipSupport(x,use,density);if(support<6)return alert('Not permitted: '+support+'/12 border support. 6 is required.');snap();x.zone=use;x.density=density;spendAction();logEvent(players[turn].name+' rezoned '+x.id+' to '+use+' '+('●'.repeat(density))+' — '+support+'/12 border support');selected=null;pendingCouncil=null;actionStart=null;render()}
 function councilControls(){return ''}
-function takeCard(i){if(mode!=='building'||actions<=0||setupDraft||pendingBuilding!==null)return;const p=players[turn],rowStart=i<5?0:5,pos=i-rowStart;if(p.cash<pos)return alert('Not enough cash to pay the market skip cost.');pendingBuilding=i;render()}
-function commitMarket(i){const p=players[turn],rowStart=i<5?0:5,pos=i-rowStart,c=market[i];snap();for(let j=rowStart;j<i;j++)if(market[j])market[j].coins++;p.cash-=pos;p.cash+=c.coins;market[i]=null;if(!c.municipalCard&&!municipalShiftRows.includes(rowStart))municipalShiftRows.push(rowStart);return c}
+function takeCard(i){if(gameOver||mode!=='building'||actions<=0||setupDraft||pendingBuilding!==null||!market[i])return;const p=players[turn],rowStart=i<5?0:5,pos=i-rowStart;if(p.cash<pos)return alert('Not enough cash to pay the market skip cost.');pendingBuilding=i;render()}
+function commitMarket(i){const p=players[turn],rowStart=i<5?0:5,pos=i-rowStart,c=market[i];snap();for(let j=rowStart;j<i;j++){const recipient=market[j]||market[j<5?j+5:j-5];if(recipient)recipient.coins++;}p.cash-=pos;p.cash+=c.coins;market[i]=null;if(!c.municipalCard&&!municipalShiftRows.includes(rowStart))municipalShiftRows.push(rowStart);return c}
 function finishGame(){
  gameOver=true;actions=0;
  const totals=players.map(p=>({name:p.name,total:p.cash+parcels.filter(x=>x.owner===p.i).reduce((s,x)=>s+value(x),0)})).sort((a,b)=>b.total-a.total);
@@ -202,7 +200,7 @@ function placeBuilding(x){
  c.coins=0;pendingBuilding=null;spendAction();render()
 }
 function buildingChoice(choice){
- if(pendingBuilding===null)return;
+ if(gameOver||pendingBuilding===null)return;
  if(choice==='cancel'){pendingBuilding=null;render();return}
  if(choice==='discard'){
   if(market[pendingBuilding]?.municipalCard)return alert('Municipal buildings cannot be discarded.');
@@ -256,30 +254,14 @@ function botScoreParcel(x,pi){
   const n=at(x.r+dr,x.c+dc);if(n&&n.building)score+=2
  }
  if(pi===0)score+=value(x)*2+(x.water?3:0);
- return score+Math.random()
+ return score
 }
 function botDraft(){
  if(!setupDraft)return;
  const pi=draftOrder[draftPick];if(!players[pi].bot)return;
  const choices=parcels.filter(x=>!x.municipal&&!Number.isInteger(x.owner)).sort((a,b)=>botScoreParcel(b,pi)-botScoreParcel(a,pi));
  if(!choices.length)return;
- parcelClick(choices[0].id);
- if(setupDraft&&players[draftOrder[draftPick]].bot)setTimeout(botDraft,350);
- else if(!setupDraft&&players[turn].bot)setTimeout(botTurn,500)
-}
-function botBuild(pi){
- let best=null;
- market.forEach((c,i)=>{
-  if(!c)return;
-  const cost=i-(i<5?0:5);if(players[pi].cash<cost)return;
-  parcels.forEach(x=>{
-   if(x.owner!==pi)return;
-   const oldTurn=turn;turn=pi;const ok=legalBuild(x,c);turn=oldTurn;
-   if(ok){const score=CONFIG.buildPayout+c.coins-cost+c.density*2;if(!best||score>best.score)best={i,x,score}}
-  })
- });
- if(!best)return false;
- mode='building';pendingBuilding=best.i;placeBuilding(best.x);return true
+ parcelClick(choices[0].id)
 }
 function botPlanKey(x,use,density){return x.id+'|'+use+'|'+density}
 function chooseBotPlan(pi){
@@ -392,7 +374,7 @@ function botRoadTowardOwned(pi){
  if(!targets.length)return false;
  let best=null;
  for(const x of targets){
-  for(let r=0;r<=CONFIG.height;r++)for(let c=0;c<CONFIG.width;c++){
+  for(let r=0;r<=CONFIG.height;r++)for(let c=0;c<=CONFIG.width;c++){
    for(const o of ['H','V']){
     if(o==='H'&&c>=CONFIG.width)continue;
     if(o==='V'&&r>=CONFIG.height)continue;
@@ -464,6 +446,7 @@ function botStrategicSwap(pi){
     const support=zoneNeeded?pipSupport(target,c.use,c.density):12;
     if(zoneNeeded&&support<6)continue;
     const roadNeed=Math.max(0,CONFIG.frontage[c.use][c.density]-frontage(target));
+    if(p.cash+saleValue-targetValue<skip+roadNeed*CONFIG.roadCost)continue;
     const development=(c.municipalCard?value(target):CONFIG.buildPayout)+c.coins-skip+c.density*3-roadNeed*CONFIG.roadCost+(target.water&&!c.municipalCard?c.density*2:0);
     // Keep some respect for the value being surrendered, but don't require
     // the empty destination parcel itself to be +4 better.
@@ -490,10 +473,6 @@ function botStrategicSwap(pi){
  mode='trade';parcelClick(best.sold.id);
  if(tradeSalePending&&p.tokens>0&&value(best.target)<=p.cash&&!Number.isInteger(best.target.owner))parcelClick(best.target.id);
  return true
-}
-function botSell(pi){
- const owned=parcels.filter(x=>x.owner===pi);if(!owned.length)return false;
- owned.sort((a,b)=>value(b)-value(a));const sold=owned[0];botLastSold[pi]=sold.id;mode='trade';parcelClick(sold.id);return true
 }
 function botAct(){
  const pi=turn;
