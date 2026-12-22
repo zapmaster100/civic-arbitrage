@@ -37,3 +37,38 @@
 .piphalf i.on{visibility:visible!important;background:#241f19!important}
 .pipboundary.N .other{grid-row:1}.pipboundary.N .own{grid-row:2}
 .pipboundary.W .other{grid-column:1}.pipboundary.W .own{grid-column:2}
+
+/* CA-1221-02 — Mexican Pacific, mid-century architectural palette */
+:root{background:#eee5d0;color:#40392e;font-family:Georgia,serif}
+header{background:#244e4c;border-bottom:5px solid #bd754e}
+h1{font-family:Georgia,serif;font-weight:normal;letter-spacing:.055em;font-size:34px}
+header p{letter-spacing:.08em}
+.actionbar{background:#d9c9a8;flex-wrap:wrap}
+.actionbar button{border-radius:3px;background:#fbf3df;color:#40392e}
+.actionbar button.active,button#end{background:#244e4c;color:#fff}
+.boardwrap .board{background:#a18a68;border-color:#66543d}
+.parcel{background:#d8cba7;border-color:#b3a17c}
+.parcel.residential{background:#dca65c}
+.parcel.commercial{background:#649b91}
+.parcel.municipal,.parcel.civic{background:#b18a9c!important}
+.parcel>span:first-child{font-size:10px;opacity:.75}
+.parcel small{font:bold 15px Georgia,serif;background:#fff4d9;border-radius:3px;padding:1px 4px;z-index:4}
+.parcel em{font-size:10px;z-index:4}
+.architecture{display:block;pointer-events:none}
+.parcel .architecture{position:absolute;left:9%;top:12%;width:82%;height:66%;z-index:0}
+.parcel .building{font-size:10px;background:#fff5dfdf;bottom:19px;left:4px;right:4px}
+.parcel .ownerdisc{left:15%;top:75%;width:19px;height:19px;z-index:5}
+.parcelroad.built{background:#51483c}
+.water{border-bottom:5px solid #e8d6a6}
+.sea{background:linear-gradient(180deg,#e8d6a6 0%,#e8d6a6 9%,#a3c8c0 13%,#548fa8 30%,#39768c 100%);padding:25px 12px 18px;letter-spacing:.24em;font-size:13px}
+.market{background:#e5d9be;border-color:#a28c69}
+.market h2,aside h2,aside h3{font-weight:normal;letter-spacing:.035em}
+.card{background:#fff8e7;border-radius:5px;min-height:155px;box-shadow:0 2px 3px #493b2520}
+.card .architecture{width:100%;height:72px}
+.card b{font-size:15px}
+.card small{border-top:1px solid #d7c7a5;padding-top:5px;color:#795a32;font-weight:bold}
+.card-empty{background:transparent;box-shadow:none}
+aside{background:#faf2df;border-color:#b8a483}
+.money{background:#e4d4ae;border-left:4px solid #b98247}
+.municipal-staging{background:#d6b9c2}
+@media(max-width:900px){header{padding:12px;flex-wrap:wrap;gap:8px}h1{font-size:27px}.marketrow{min-width:650px}.actionbar{padding:8px}.actionbar button{padding:8px}}
